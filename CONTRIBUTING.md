@@ -21,6 +21,8 @@ The tests use a private pasteboard and a temporary folder, so your own clipboard
 | `Sources/OnboardingView.swift` | First-launch guide and its animation |
 | `Sources/SettingsView.swift` | Settings window and shortcut recorder |
 | `Sources/AppSettings.swift` | Saved preferences, shortcut model, open at login |
+| `Sources/Updater.swift` | Checks GitHub Releases, verifies and installs updates |
+| `Sources/AboutView.swift` | About window and update controls |
 | `Resources/make-icon.swift` | Draws the app icon |
 | `Tests/main.swift` | Tests and snapshots |
 
@@ -34,6 +36,18 @@ The tests use a private pasteboard and a temporary folder, so your own clipboard
   Accessibility.
 - **Old name.** The bundle identifier and data folder still use "Copy Clipboard". Changing them would lose
   existing users' settings and history.
+
+## Releasing
+
+The updater relies on these, so keep them the same:
+
+1. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`.
+2. Run `./build.sh` and the tests.
+3. Publish a GitHub release tagged `v` plus the version, such as `v1.5`, with
+   `Clipboard-Apple-Silicon.dmg` and `Clipboard-Intel.dmg` attached under exactly those names.
+
+The updater checks the download against the SHA-256 digest GitHub publishes, then its signature, bundle
+identifier and version.
 
 ## Pull requests
 

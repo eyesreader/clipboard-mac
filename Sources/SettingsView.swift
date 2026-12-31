@@ -7,6 +7,7 @@ struct SettingsView: View {
     var suspendHotKey: (Bool) -> Void
     var onEnablePaste: () -> Void
     var onShowGuide: () -> Void
+    var onAbout: () -> Void
 
     @State private var openAtLogin = LoginItem.isEnabled
     @State private var trusted = AXIsProcessTrusted()
@@ -66,6 +67,7 @@ struct SettingsView: View {
             }
             HStack {
                 Button("How It Works", action: onShowGuide)
+                Button("About & Updates", action: onAbout)
                 Spacer()
                 Text("\(store.items.count) items saved").font(.caption).foregroundColor(.secondary)
             }

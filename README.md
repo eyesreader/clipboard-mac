@@ -16,7 +16,8 @@ macOS remembers only the last thing you copied. Clipboard keeps all of it: press
 - Shows in the menu bar whether it is active or paused, with a tick on every copy
 - History survives a restart
 - Skips items that password managers mark as private
-- No network access, account, analytics or third-party dependencies
+- Updates itself from GitHub when you ask it to
+- No account, analytics or third-party dependencies
 
 <p align="center">
 <img src="docs/images/history.png" width="300" alt="The history panel with text, an image and files">
@@ -40,6 +41,12 @@ Not sure which? Open **Apple menu → About This Mac**. "Chip: Apple…" means A
    right-click the app and choose **Open** instead. You only do this once per version.
 
 A short guide then shows how it works and asks whether to open it when your Mac starts.
+
+### Update
+
+Right-click the menu bar icon and choose **Check for Updates…**, then **Update Now**. Clipboard downloads
+the new version, replaces itself and reopens. Your history and settings are kept, but macOS asks you to
+allow direct paste again. Versions before 1.4 don't have this, so download the DMG once more.
 
 ### Build it yourself
 
@@ -66,7 +73,7 @@ on your behalf. It is optional: without it, picking an item copies it and you pa
 | Choose an item | <kbd>↑</kbd> <kbd>↓</kbd> then <kbd>Return</kbd>, or click it |
 | Paste without formatting | <kbd>⇧</kbd> <kbd>Return</kbd> |
 | Close | <kbd>Esc</kbd> |
-| Settings, pause, quit | Right-click the menu bar icon |
+| Settings, updates, pause, quit | Right-click the menu bar icon |
 
 The menu bar icon has a green dot while copies are being saved and an orange dot while paused.
 
@@ -81,7 +88,7 @@ The menu bar icon has a green dot while copies are being saved and an orange dot
 | Shortcut | Any key with ⌘, ⌥ or ⌃ | ⌥⌘V |
 | Open history | Near the pointer, center of the screen | Near the pointer |
 | Maximum items | 25, 50, 100, 200, 500, 1000 | 100 |
-| Delete items after | Never, 1, 7 or 30 days | Never |
+| Delete items after | Never, 1, 7 or 30 days | 7 days |
 | Save images, save files | On, off | On |
 | Paste directly when I pick an item | On, off | On |
 | Always paste without formatting | On, off | Off |
@@ -94,6 +101,8 @@ Pinned items are never removed automatically and don't count toward the maximum.
 
 History stays on your Mac, in `~/Library/Application Support/Copy Clipboard` (the app's original name).
 Only your user account can read the files, but they are **not encrypted**.
+
+Clipboard goes online only when you check for updates, and then only to GitHub. Nothing you copy is sent.
 
 Items marked concealed or transient, following the [nspasteboard.org](http://nspasteboard.org) convention,
 are never saved. An app that doesn't mark its passwords will have them recorded, so use

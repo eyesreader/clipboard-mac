@@ -74,9 +74,12 @@ final class AppSettings: ObservableObject {
     @Published var hotKey: HotKey { didSet { defaults.set(try? JSONEncoder().encode(hotKey), forKey: "hotKey") } }
     @Published var onboarded: Bool { didSet { defaults.set(onboarded, forKey: "onboarded") } }
 
+    /// The version that last ran, to notice when the app has been updated.
+    @Published var lastVersion: String { didSet { defaults.set(lastVersion, forKey: "lastVersion") } }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        defaults.register(defaults: ["maxItems": 100, "saveImages": true, "saveFiles": true, "directPaste": true])
+        defaults.register(defaults: ["maxItems": 100, "keepDays": 7, "saveImages": true, "saveFiles": true, "directPaste": true])
         maxItems = max(1, defaults.integer(forKey: "maxItems"))
         keepDays = max(0, defaults.integer(forKey: "keepDays"))
         saveImages = defaults.bool(forKey: "saveImages")
@@ -88,6 +91,7 @@ final class AppSettings: ObservableObject {
         place = PanelPlace(rawValue: defaults.string(forKey: "place") ?? "") ?? .pointer
         hotKey = defaults.data(forKey: "hotKey").flatMap { try? JSONDecoder().decode(HotKey.self, from: $0) } ?? .standard
         onboarded = defaults.bool(forKey: "onboarded")
+        lastVersion = defaults.string(forKey: "lastVersion") ?? ""
     }
 }
 

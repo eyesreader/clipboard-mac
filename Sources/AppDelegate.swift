@@ -16,6 +16,7 @@ final class HistoryPanel: NSPanel {
     override var canBecomeKey: Bool { true }
 }
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     private let settings = AppSettings()
     private lazy var store = ClipStore(settings: settings)
@@ -23,6 +24,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     private var flashing = false
     private var settingsWindow: NSWindow?
     private var guideWindow: NSWindow?
+    private var aboutWindow: NSWindow?
+    private let updater = Updater()
     private var observers: Set<AnyCancellable> = []
     private let state = PanelState()
     private var statusItem: NSStatusItem!
@@ -50,7 +53,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             .sink { [weak self] in self?.updateStatusItem() }
             .store(in: &observers)
 
-        if !settings.onboarded { showGuide() }
+        let updated = settings.lastVersion != Updater.currentVersion
+        settings.lastVersion = Updater.currentVersion
+        if !settings.onboarded {
+            showGuide()
+        } else if updated && settings.directPaste && !AXIsProcessTrusted() {
+            askToAllowPasteAgain()
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) { store.flush() }
@@ -138,6 +147,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         menu.addItem(.separator())
         add("Settings…", #selector(showSettings))
         add("How It Works", #selector(showGuide))
+        menu.addItem(.separator())
+        add("About Clipboard", #selector(showAbout))
+        add("Check for Updates…", #selector(checkForUpdates))
+        menu.addItem(.separator())
         add("Quit Clipboard", #selector(quit))
         return menu
     }
@@ -253,6 +266,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
     }
 
+    // macOS ties the permission to one exact build, so an update loses it.
+    private func askToAllowPasteAgain() {
+        let alert = NSAlert()
+        alert.messageText = "Clipboard was updated to \(Updater.currentVersion)"
+        alert.informativeText = "macOS needs you to allow direct paste again. Choose Allow, then switch Clipboard on in the list."
+        alert.addButton(withTitle: "Allow…")
+        alert.addButton(withTitle: "Later")
+        NSApp.activate(ignoringOtherApps: true)
+        if alert.runModal() == .alertFirstButtonReturn { enablePaste() }
+    }
+
     @objc private func enablePaste() {
         hidePanel()
         guard !AXIsProcessTrusted() else { return }
@@ -327,7 +351,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
                 if suspend { self.unregisterHotKey() } else { self.hotKeyFailed = !self.registerHotKey(self.settings.hotKey) }
             },
             onEnablePaste: { [weak self] in self?.enablePaste() },
-            onShowGuide: { [weak self] in self?.showGuide() }), title: "Clipboard Settings")
+            onShowGuide: { [weak self] in self?.showGuide() },
+            onAbout: { [weak self] in self?.showAbout() }), title: "Clipboard Settings")
+    }
+
+    @objc private func showAbout() {
+        hidePanel()
+        aboutWindow?.close()
+        aboutWindow = present(AboutView(updater: updater), title: "About Clipboard")
+    }
+
+    @objc private func checkForUpdates() {
+        showAbout()
+        Task { await updater.check() }
     }
 
     @objc private func showGuide() {
@@ -349,6 +385,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         guard let window = notification.object as? NSWindow else { return }
         if window === guideWindow { settings.onboarded = true; guideWindow = nil }
         if window === settingsWindow { settingsWindow = nil }
+        if window === aboutWindow { aboutWindow = nil }
         // Drop the content so its timers and animation stop.
         DispatchQueue.main.async { window.contentViewController = nil }
     }

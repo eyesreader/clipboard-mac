@@ -4,7 +4,7 @@ import SwiftUI
 
 _ = NSApplication.shared
 var failures = 0
-func check(_ ok: Bool, _ name: String) { print(ok ? "ok   " : "FAIL ", name); if !ok { failures += 1 } }
+func check(_ value: @autoclosure () throws -> Bool, _ name: String) { let ok = (try? value()) ?? false; print(ok ? "ok   " : "FAIL ", name); if !ok { failures += 1 } }
 
 let pb = NSPasteboard.withUniqueName()
 let dir = FileManager.default.temporaryDirectory.appendingPathComponent("cc-test-\(UUID())")
@@ -58,7 +58,8 @@ if CommandLine.arguments.count > 1 {
     try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
     var shots: [(String, AnyView)] = [
         ("panel", AnyView(HistoryView(store: store, state: PanelState(), onPick: { _ in }, onEnablePaste: {}, onSettings: {}))),
-        ("settings", AnyView(SettingsView(settings: settings, store: store, setHotKey: { _ in true }, suspendHotKey: { _ in }, onEnablePaste: {}, onShowGuide: {}))),
+        ("about", AnyView(AboutView(updater: MainActor.assumeIsolated { Updater() }))),
+        ("settings", AnyView(SettingsView(settings: settings, store: store, setHotKey: { _ in true }, suspendHotKey: { _ in }, onEnablePaste: {}, onShowGuide: {}, onAbout: {}))),
     ]
     for p in 0..<3 { shots.append(("guide\(p)", AnyView(OnboardingView(hotKey: .standard, page: p, onShowIcon: {}, onEnablePaste: {}, onFinish: { _ in })))) }
     for p in 0..<5 { shots.append(("demo\(p)", AnyView(DemoScene(hotKey: .standard, phase: p).padding(8)))) }
@@ -73,6 +74,13 @@ if CommandLine.arguments.count > 1 {
     }
 }
 
+check(settings.keepDays == 7, "items are deleted after 7 days by default")
+func release(_ tag: String) throws -> Release {
+    try JSONDecoder().decode(Release.self, from: Data("""
+    {"tag_name":"\(tag)","html_url":"https://example.com","assets":[{"name":"a.dmg","browser_download_url":"https://example.com/a.dmg","digest":null}]}
+    """.utf8))
+}
+check(try release("v1.10").isNewer(than: "1.9") && !release("v1.4").isNewer(than: "1.4") && !release("v1.3").isNewer(than: "1.4"), "versions compared as numbers")
 check(HotKey.standard.label == "⌥⌘V" && HotKey.name(9) == "V", "shortcut label")
 settings.hotKey = HotKey(keyCode: 8, modifiers: HotKey.standard.modifiers, key: "C"); settings.maxItems = 50
 let again = AppSettings(defaults: UserDefaults(suiteName: suite)!)
