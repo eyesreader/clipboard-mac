@@ -3,7 +3,7 @@
 There is no Xcode project and no package manager: two scripts call `swiftc` directly.
 
 ```sh
-./build.sh               # universal app and DMG in dist/
+./build.sh               # universal app and all DMGs in dist/
 ./test.sh                # tests for this Mac's architecture
 ARCH=x86_64 ./test.sh    # Intel tests; needs Rosetta on Apple Silicon
 ./test.sh /tmp/shots     # tests, plus PNG snapshots of each window

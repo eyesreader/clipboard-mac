@@ -26,21 +26,31 @@ macOS remembers only the last thing you copied. Clipboard keeps all of it: press
 
 ## Install
 
-You need macOS 12 or later to run it, and Xcode or its Command Line Tools to build it
-(`xcode-select --install`).
+| Your Mac | Download |
+| --- | --- |
+| **Apple Silicon** (M1 or newer) | [Clipboard-Apple-Silicon.dmg](https://github.com/eyesreader/clipboard-mac/releases/latest/download/Clipboard-Apple-Silicon.dmg) |
+| **Intel** | [Clipboard-Intel.dmg](https://github.com/eyesreader/clipboard-mac/releases/latest/download/Clipboard-Intel.dmg) |
+
+Not sure which? Open **Apple menu → About This Mac**. "Chip: Apple…" means Apple Silicon;
+"Processor: Intel…" means Intel. Clipboard needs macOS 12 or later.
+
+1. Open the DMG and drag **Clipboard** to **Applications**.
+2. Open it from Applications. It isn't signed with an Apple Developer ID, so macOS blocks the first launch.
+3. Go to **System Settings → Privacy & Security**, scroll down and choose **Open Anyway**. On macOS 12,
+   right-click the app and choose **Open** instead. You only do this once per version.
+
+A short guide then shows how it works and asks whether to open it when your Mac starts.
+
+### Build it yourself
+
+With Xcode or its Command Line Tools (`xcode-select --install`):
 
 ```sh
 git clone https://github.com/eyesreader/clipboard-mac.git
 cd clipboard-mac
 ./build.sh
-open "dist/Clipboard.dmg"
+open dist/Clipboard.dmg
 ```
-
-Drag **Clipboard** to **Applications** and open it from there. A short guide shows how it works and
-asks whether to open it when your Mac starts.
-
-**Copying the app to another Mac?** It isn't signed with an Apple Developer ID, so macOS may block the
-first launch. Go to **System Settings → Privacy & Security** and choose **Open Anyway**.
 
 ### Permission
 

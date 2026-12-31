@@ -1,24 +1,37 @@
 #!/bin/zsh
-# Builds a universal (Intel + Apple Silicon) app and DMG in dist/.
+# Builds into dist/:
+#   Clipboard.app, Clipboard.dmg    universal (Intel + Apple Silicon)
+#   Clipboard-Apple-Silicon.dmg     release download
+#   Clipboard-Intel.dmg             release download
 set -euo pipefail
 cd "${0:A:h}"
-APP="dist/Clipboard.app"
 rm -rf build dist
-mkdir -p build "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p build dist
+
 pids=()
 for arch in arm64 x86_64; do
   xcrun swiftc -O -swift-version 5 -target $arch-apple-macos12.0 Sources/*.swift -o build/app-$arch &
   pids+=($!)
 done
-for pid in $pids; do wait $pid; done
-lipo -create build/app-arm64 build/app-x86_64 -output "$APP/Contents/MacOS/Clipboard"
 xcrun swift Resources/make-icon.swift build/AppIcon.iconset
-iconutil -c icns build/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
-cp Resources/Info.plist "$APP/Contents/Info.plist"
-codesign --force --sign - "$APP"
-codesign --verify --strict "$APP"
-mkdir build/dmg
-cp -R "$APP" build/dmg/
-ln -s /Applications build/dmg/Applications
-hdiutil create -quiet -volname "Clipboard" -srcfolder build/dmg -format UDZO "dist/Clipboard.dmg"
-lipo -archs "$APP/Contents/MacOS/Clipboard"
+iconutil -c icns build/AppIcon.iconset -o build/AppIcon.icns
+for pid in $pids; do wait $pid; done
+lipo -create build/app-arm64 build/app-x86_64 -output build/app-universal
+
+# package <binary in build/> <dmg name>
+package() {
+  local folder="build/$1-dmg" app="build/$1-dmg/Clipboard.app"
+  mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+  cp "build/$1" "$app/Contents/MacOS/Clipboard"
+  cp build/AppIcon.icns "$app/Contents/Resources/"
+  cp Resources/Info.plist "$app/Contents/"
+  codesign --force --sign - "$app"
+  codesign --verify --strict "$app"
+  ln -s /Applications "$folder/Applications"
+  hdiutil create -quiet -volname Clipboard -srcfolder "$folder" -format UDZO "dist/$2"
+  echo "$2: $(lipo -archs "$app/Contents/MacOS/Clipboard")"
+}
+package app-universal Clipboard.dmg
+package app-arm64 Clipboard-Apple-Silicon.dmg
+package app-x86_64 Clipboard-Intel.dmg
+cp -R build/app-universal-dmg/Clipboard.app dist/
