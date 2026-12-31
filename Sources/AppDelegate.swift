@@ -255,6 +255,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     @objc private func enablePaste() {
         hidePanel()
+        guard !AXIsProcessTrusted() else { return }
+        // An entry left by an older build looks switched on in System Settings but
+        // doesn't apply to this one, and blocks a new request. Remove it first.
+        if let id = Bundle.main.bundleIdentifier {
+            let reset = Process()
+            reset.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+            reset.arguments = ["reset", "Accessibility", id]
+            do { try reset.run(); reset.waitUntilExit() } catch { NSLog("Clipboard: could not reset permission: \(error)") }
+        }
         let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
         AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
     }

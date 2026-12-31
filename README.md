@@ -101,9 +101,10 @@ are never saved. An app that doesn't mark its passwords will have them recorded,
 
 ## Troubleshooting
 
-- **Picking an item doesn't paste it.** Check that Clipboard is allowed under **Privacy & Security →
-  Accessibility**. After rebuilding or updating, remove the old entry with **−** and allow it again:
-  macOS treats each unsigned build as a different app.
+- **Picking an item doesn't paste it.** Open Settings and choose **Allow…** under Pasting, then switch
+  Clipboard on in the list. This is needed again after each update, because macOS treats every unsigned
+  build as a different app. If it still doesn't work, run
+  `tccutil reset Accessibility local.copyclipboard.app` and choose **Allow…** again.
 - **The shortcut does nothing.** Another app may be using it. Right-click the menu bar icon to check, then
   choose a different one in Settings.
 - **Something wasn't saved.** Check for the orange paused dot. Text over 5 MB is skipped.
